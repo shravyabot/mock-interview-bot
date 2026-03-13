@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mock Interview Bot</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- SCREEN 1: Setup -->
+    <div id="setup-screen" class="screen active">
+        <div class="container">
+            <div class="hero">
+                <h1>Mock Interview Bot</h1>
+                <p class="subtitle">Practice behavioral &amp; technical interviews with AI-powered feedback</p>
+            </div>
+
+            <div class="card">
+                <label for="job-type">Job Type</label>
+                <select id="job-type">
+                    <option value="Software Engineer">Software Engineer</option>
+                    <option value="Data Scientist">Data Scientist</option>
+                    <option value="Product Manager">Product Manager</option>
+                    <option value="DevOps Engineer">DevOps Engineer</option>
+                    <option value="UX Designer">UX Designer</option>
+                    <option value="Frontend Developer">Frontend Developer</option>
+                    <option value="Backend Developer">Backend Developer</option>
+                    <option value="Machine Learning Engineer">Machine Learning Engineer</option>
+                    <option value="custom">Other (type your own)</option>
+                </select>
+                <input type="text" id="custom-job" class="hidden" placeholder="Enter your job type...">
+
+                <label for="interview-type">Interview Type</label>
+                <select id="interview-type">
+                    <option value="behavioral">Behavioral</option>
+                    <option value="technical">Technical</option>
+                </select>
+
+                <label for="experience-level">Experience Level</label>
+                <div class="pill-group" id="experience-level">
+                    <button class="pill" data-value="intern">Intern</button>
+                    <button class="pill" data-value="junior">Junior (1-2 yr)</button>
+                    <button class="pill active" data-value="mid">Mid (3-5 yr)</button>
+                    <button class="pill" data-value="senior">Senior (6-10 yr)</button>
+                    <button class="pill" data-value="staff">Staff (10+ yr)</button>
+                </div>
+
+                <label>Interview Mode</label>
+                <div class="mode-toggle">
+                    <button class="mode-btn active" data-mode="text" id="mode-text-btn">
+                        <span class="mode-icon">&#9998;</span> Text Mode
+                    </button>
+                    <button class="mode-btn" data-mode="video" id="mode-video-btn">
+                        <span class="mode-icon">&#127909;</span> Video Mode
+                    </button>
+                </div>
+                <p class="mode-hint" id="mode-hint">Type your answers in a text box.</p>
+
+                <button id="start-btn" class="btn-primary">Start Interview</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: Interview Q&A -->
+    <div id="interview-screen" class="screen">
+        <div class="container">
+            <div class="interview-header">
+                <div class="interview-meta">
+                    <span id="interview-label" class="badge"></span>
+                    <div class="header-right">
+                        <span id="progress-label" class="progress-text"></span>
+                        <button id="end-interview-btn" class="btn-end" title="End interview early">
+                            &#10005; End
+                        </button>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill"></div>
+                </div>
+            </div>
+
+            <!-- Video panel (hidden in text mode) -->
+            <div id="video-panel" class="video-panel hidden">
+                <video id="webcam" autoplay muted playsinline></video>
+                <div class="video-overlay">
+                    <div id="speaking-indicator" class="speaking-indicator hidden">
+                        <span class="pulse-dot"></span> Interviewer speaking...
+                    </div>
+                </div>
+                <button id="mute-btn" class="mute-btn" title="Mute interviewer">
+                    <span id="mute-icon">&#128264;</span>
+                </button>
+            </div>
+
+            <!-- Bot Figurine + Question -->
+            <div class="bot-question-row">
+                <div class="bot-avatar" id="bot-avatar">
+                    <div class="figurine">
+                        <!-- Antenna -->
+                        <div class="fig-antenna">
+                            <div class="fig-antenna-stick"></div>
+                            <div class="fig-antenna-ball"></div>
+                        </div>
+                        <!-- Head -->
+                        <div class="fig-head">
+                            <div class="fig-eyes">
+                                <div class="fig-eye fig-eye-l"><div class="fig-pupil"></div></div>
+                                <div class="fig-eye fig-eye-r"><div class="fig-pupil"></div></div>
+                            </div>
+                            <div class="fig-mouth"></div>
+                        </div>
+                        <!-- Body -->
+                        <div class="fig-body">
+                            <div class="fig-arm fig-arm-l"></div>
+                            <div class="fig-torso"></div>
+                            <div class="fig-arm fig-arm-r"></div>
+                        </div>
+                        <!-- Legs -->
+                        <div class="fig-legs">
+                            <div class="fig-leg fig-leg-l"></div>
+                            <div class="fig-leg fig-leg-r"></div>
+                        </div>
+                    </div>
+                    <div class="bot-status" id="bot-status">Ready</div>
+                </div>
+                <div class="card question-card">
+                    <div class="question-number" id="question-number"></div>
+                    <h2 id="question-text"></h2>
+                </div>
+            </div>
+
+            <div class="card answer-card">
+                <div class="answer-label-row">
+                    <label for="answer-input">Your Answer</label>
+                    <button id="mic-btn" class="mic-btn" title="Click to speak your answer">
+                        <span id="mic-icon">&#127908;</span>
+                    </button>
+                </div>
+                <div id="stt-status" class="stt-status hidden">
+                    <span class="rec-dot"></span> <span id="stt-status-text">Listening...</span>
+                </div>
+                <textarea id="answer-input" rows="6" placeholder="Type your answer or click the mic to speak..."></textarea>
+                <div class="answer-actions">
+                    <span class="hint">Be specific — use real examples and the STAR method for behavioral questions.</span>
+                    <div class="answer-buttons">
+                        <button id="skip-btn" class="btn-secondary">Skip</button>
+                        <button id="submit-answer-btn" class="btn-primary">Submit Answer</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feedback (shown after submission) -->
+            <div id="feedback-section" class="hidden">
+                <div class="card feedback-card">
+                    <div class="feedback-header">
+                        <h3>Feedback</h3>
+                        <div id="feedback-score" class="score-badge"></div>
+                    </div>
+                    <p id="score-explanation" class="score-explanation"></p>
+
+                    <div class="feedback-columns">
+                        <div class="feedback-col strengths">
+                            <h4>Strengths</h4>
+                            <ul id="strengths-list"></ul>
+                        </div>
+                        <div class="feedback-col improvements">
+                            <h4>Areas to Improve</h4>
+                            <ul id="improvements-list"></ul>
+                        </div>
+                    </div>
+
+                    <div class="example-answer">
+                        <h4>Example Strong Answer</h4>
+                        <p id="example-answer-text"></p>
+                    </div>
+
+                    <div class="tip-box">
+                        <strong>Tip:</strong> <span id="tip-text"></span>
+                    </div>
+
+                    <button id="next-btn" class="btn-primary">Next Question</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 3: Summary -->
+    <div id="summary-screen" class="screen">
+        <div class="container">
+            <div class="summary-header">
+                <h1>Interview Complete</h1>
+                <div class="summary-scores">
+                    <div class="big-score" id="overall-score"></div>
+                    <div class="grade-badge" id="grade-badge"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Overall Feedback</h3>
+                <p id="detailed-feedback"></p>
+            </div>
+
+            <div class="card">
+                <h3>Score Breakdown</h3>
+                <div id="score-breakdown" class="score-breakdown"></div>
+            </div>
+
+            <div class="summary-columns">
+                <div class="card">
+                    <h3>Key Strengths</h3>
+                    <ul id="summary-strengths" class="summary-list strengths"></ul>
+                </div>
+                <div class="card">
+                    <h3>Areas for Improvement</h3>
+                    <ul id="summary-improvements" class="summary-list improvements"></ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Improvement Plan</h3>
+                <ol id="improvement-plan" class="improvement-plan"></ol>
+            </div>
+
+            <div class="card">
+                <h3>Recommended Topics to Study</h3>
+                <ul id="recommended-topics" class="summary-list"></ul>
+            </div>
+
+            <div class="summary-actions">
+                <button id="restart-btn" class="btn-primary">Start New Interview</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <p id="loading-text">Generating questions...</p>
+    </div>
+
+    <!-- Confirm exit modal -->
+    <div id="confirm-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <h3>End Interview?</h3>
+            <p id="confirm-modal-text">You've answered <strong id="answered-count">0</strong> of <strong id="total-count">5</strong> questions. Are you sure you want to end?</p>
+            <div class="modal-actions">
+                <button id="confirm-cancel-btn" class="btn-secondary">Continue Interview</button>
+                <button id="confirm-end-btn" class="btn-danger">End &amp; View Summary</button>
+                <button id="confirm-exit-btn" class="btn-danger">End &amp; Exit</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
